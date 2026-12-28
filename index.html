@@ -285,7 +285,7 @@ function cliente(el,ruolo,sq,pin){
   if(b.st==='svelata'&&a.st!=='svelata')return (LC(n.fase)?b.veloce!==null:b.delta>0||b.ladro!==null)?suoni.si():suoni.no();
   if(b.st==='furto'&&a.st!=='furto')return suoni.no();
   if(b.st==='ruba'&&a.st!=='ruba')return suoni.si()};
- c.giro=async()=>{if(c.morto)return;if(c.occupato){c.ancora=true;return}c.occupato=true;try{ricevi(await B.chiedi(ruolo,sq,pin,c.o?c.o.v:0));c.err=0;stato(true)}catch(e){if(/PIN/.test(e.message)){c.morto=true;clearInterval(orologio);tutti.splice(tutti.indexOf(c),1);inizio('Il PIN non è quello giusto.')}else if(++c.err>2)stato(false)}c.occupato=false;if(c.ancora){c.ancora=false;c.giro()}};
+ c.giro=async()=>{if(c.morto)return;if(c.occupato){c.ancora=true;return}c.occupato=true;const t1=Date.now();c.pausa=50;try{const n=await B.chiedi(ruolo,sq,pin,c.o?c.o.v:0);ricevi(n);if(n.uguale&&Date.now()-t1<5000)c.pausa=1000;c.err=0;stato(true)}catch(e){if(/PIN/.test(e.message)){c.morto=true;clearInterval(orologio);tutti.splice(tutti.indexOf(c),1);inizio('Il PIN non è quello giusto.')}else{c.pausa=1000;if(++c.err>2)stato(false)}}c.occupato=false;if(c.ancora){c.ancora=false;c.giro()}};
  c.err=0;c.tratti=[];c.tela='';c.spedito='';let traccia=null;
  const inDisegno=()=>c.o&&c.o.fase==='disegno'&&!c.o.intro&&c.o.g;
  const spedisci=async()=>{const s=c.tratti.join('|');if(c.invio||s===c.spedito||!inDisegno()||c.o.g.st!=='tempo'||c.o.g.turno!==sq)return;c.invio=true;try{await B.disegna(sq,s);c.spedito=s}catch(e){}c.invio=false};
@@ -308,7 +308,9 @@ function cliente(el,ruolo,sq,pin){
   if(a==='pesca'||a==='rispondi')m.i=g.i;if(a==='rispondi'&&c.t0)m.ms=Math.round(performance.now()-c.t0);if(a==='parola')m.i=g.passo;
   if(a==='entra')m.nome=el.querySelector('[data-campo=nome]').value;
   if(a==='soluzione'){m.testo=el.querySelector('[data-campo=testo]').value;if(!m.testo.trim()){b.disabled=false;return}}
-  await manda(m);if(a==='entra')c.rinomina=false;b.disabled=false;disegna()});
+  const scelta=ruolo==='squadra'&&['rispondi','pesca','prenota','categoria','cella','colpo','bersaglio'].includes(a);
+  if(scelta){b.classList.add('mia');b.parentElement.querySelectorAll('[data-a]').forEach(x=>{x.disabled=true});if(a==='rispondi'){const t=el.querySelector('h2');if(t)t.textContent='Risposta inviata'}}
+  await manda(m);if(a==='entra')c.rinomina=false;b.disabled=false;if(scelta)c.html='';disegna()});
  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.campo)el.querySelector('.pieno')?.click()});
  c.esci=async()=>{if(ruolo==='squadra'&&c.o?.sq[sq].on)await manda({t:'esce',sq});c.morto=true;clearInterval(orologio);tutti.splice(tutti.indexOf(c),1);if(ruolo==='squadra')memo.set(null);inizio()};
  let ultimo=0,secondo=0;
@@ -316,7 +318,7 @@ function cliente(el,ruolo,sq,pin){
    if(ruolo==='tv'){const s=Math.ceil(r/1000);if(s!==secondo&&s>0&&s<=5)suoni.tic();secondo=s}
    if(r<=0&&ruolo!=='squadra'&&Date.now()-ultimo>1500){ultimo=Date.now();manda({t:'scaduto'})}})},200);
  if(ruolo==='tv')B.indirizzo().then(u=>{if(!u)return;try{const q=qrcode(0,'M');q.addData(u);q.make();c.qr=`<img alt="QR per entrare nel gioco" src="${q.createDataURL(8,0)}">`}catch(e){c.qr=h('Usate il link inviato nel gruppo')}disegna()}).catch(()=>{});
- (async function gira(){if(c.morto)return;await c.giro();setTimeout(gira,ruolo==='tv'?1000:1300)})();
+ (async function gira(){if(c.morto)return;await c.giro();setTimeout(gira,c.pausa||1000)})();
  tutti.push(c);return c}
 let avviso=null;
 function stato(ok){if(ok){avviso?.remove();avviso=null}else if(!avviso){avviso=document.createElement('div');avviso.className='off';avviso.textContent='Connessione persa, riprovo...';document.body.append(avviso)}}
