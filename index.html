@@ -142,6 +142,11 @@ body{font-variant-numeric:lining-nums}
 .squadre .sg{width:3.7em;height:3.7em}.tv main .squadre h2{font-size:1.65em;overflow-wrap:break-word;hyphens:auto;min-height:2em;display:grid;align-content:center}.squadre ul{list-style:none;margin:0;padding:0;font-size:1.4em;font-weight:700;line-height:1.2}.squadre small{font-size:1.05em;font-weight:700;color:#7a5220}.squadre .on small{color:var(--verde)}
 .scelte .sq b{display:block;font-weight:700}
 .duello{display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap}.duello .sg{width:2em;height:2em}.rivale{gap:8px;margin-top:6px}.rivale p{display:flex;align-items:center;gap:10px}.rivale>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rivale button{justify-content:center;text-align:center;font-size:1.4em}
+.vassoio{display:grid;grid-template-columns:repeat(6,1fr);gap:.1em .5em;font-size:5.2em;line-height:1.35;text-align:center}.mini{font-size:2em!important;white-space:nowrap}
+.carte-chi{display:grid;grid-template-columns:1fr 1fr;gap:1.6em}.carte-chi div{background:#fff8e6;border:3px solid var(--oro,#a87a2a);border-radius:14px;padding:1em .6em;text-align:center}.carte-chi small{display:block;font-size:1.7em}.carte-chi b{font-size:3.3em;line-height:1.1}
+.lettera{display:flex;align-items:center;justify-content:center;gap:2em}.lettera>b{font-size:15em;line-height:1;color:var(--rosso)}.lettera ul{list-style:none;margin:0;padding:0;font-size:2.4em;line-height:1.35}
+.tab{width:100%;border-collapse:collapse;font-size:1.65em}.tab th,.tab td{padding:.16em .5em;text-align:left;border-bottom:2px solid #a87a2a66}.tab th:first-child{color:var(--rosso);font-size:1.6em}.tab td:first-child{opacity:.75}.tab .sg{width:1.5em;height:1.5em;vertical-align:middle;display:inline-block}
+.parola{display:block;margin-top:8px}.parola input{margin-top:2px;width:100%}
 </style></head><body><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
@@ -184,6 +189,15 @@ const barra=(g,sec)=>g.scade?`<div class="tempo"><i data-scade="${+g.scade}" dat
 const segno=d=>d>0?'+'+d:String(d).replace('-','−');
 
 
+/* prove speciali della sfida */
+const provaTV=(o,g)=>{const tit=x=>`<p class="dom sola" style="font-size:4.2em">${x}</p>`,palio=`<p class="nota"><b>In palio: ${pt(g.posta)}</b></p>`;
+ if(g.st==='pronti')return tit(h(g.t))+`<p class="nota">${h(g.d)}</p>`+palio;
+ if(g.m==='vassoio')return g.st==='tempo'?`<div class="vassoio">${g.x.map(x=>`<span>${x}</span>`).join('')}</div>${barra(g,g.sec)}`:tit('Che cosa c\'era?')+`<p class="nota">Un oggetto a testa, a turno. Comincia ${h(g.nomi[0])}</p>`+palio;
+ if(g.m==='chi')return `<div class="carte-chi">${[0,1].map(j=>`<div><small>${h(g.nomi[j])} è</small><b>${h(g.x[j])}</b></div>`).join('')}</div><p class="nota">Voi due non giratevi! Una domanda a testa, da sì o no</p>`;
+ if(g.m==='caccia')return `<p class="nota">Trovate</p>${tit(h(g.x)+'!')}<p class="nota">Vince chi lo porta per primo</p>`;
+ if(g.m==='lettera')return g.st==='tempo'?`<div class="lettera"><b>${g.x}</b><ul>${g.temi.map(x=>`<li>${h(x)}</li>`).join('')}</ul></div>${barra(g,g.sec)}<p class="nota">${g.fatte.some(x=>x)?'Ha consegnato '+h(o.sq[g.fatte[0]?g.turno:g.contro].nome):'Scrivete sul telefono'}</p>`
+  :`<table class="tab"><tr><th>${g.x}</th>${[g.turno,g.contro].map(q=>`<th>${sg(q)} ${h(o.sq[q].nome)}</th>`).join('')}</tr>${g.temi.map((x,i)=>`<tr><td>${h(x)}</td>${[0,1].map(j=>`<td>${h(g.parole[j]?g.parole[j][i]:'')||'...'}</td>`).join('')}</tr>`).join('')}</table>`;
+ return tit(g.st==='tempo'?h(g.t):'Stop!')+(g.st==='tempo'?barra(g,g.sec):`<p class="nota">${g.giudici?'Decide la terza squadra':h(g.d)}</p>`)+palio};
 /* TABELLONE */
 function disegnaTV(o,c){
  const g=o.g||{};let m='',t='',tocca=null;
@@ -200,8 +214,8 @@ function disegnaTV(o,c){
   m=C?(g.st==='ascolto'?`<p class="dom sola">Ascoltate bene...</p>${st}`:st):`${e?'':`<ol class="indizi">${[0,1,2,3].map(i=>`<li class="${g.indizi[i]?'':'vuota'}"><b>${4-i}</b>${h(g.indizi[i])}</li>`).join('')}</ol>`}${st}`}
  else if(o.fase==='sfida'){const A=h(o.sq[g.turno].nome),V=g.contro===undefined?'':h(o.sq[g.contro].nome);t=`${g.c?h(g.c)+', ':''}${g.n+1} di ${g.tot}`;tocca=g.st==='svelata'?g.vinto:g.turno;
   m=g.st==='avversario'?`<div class="grande">${sg(g.turno)}<p class="dom sola">Chi volete sfidare?</p></div><p class="nota">${A} sceglie avversaria e posta, oppure passa</p>`
-  :g.st==='pronti'?`<p class="nota duello">${sg(g.turno)}<b>${A}</b> contro ${sg(g.contro)}<b>${V}</b></p><p class="dom sola" style="font-size:4.2em">${h(g.t)}</p><p class="nota">${h(g.d)}</p><p class="nota"><b>In palio: ${pt(g.posta)}</b></p>`
-  :`<div class="grande">${g.vinto===null?'':sg(g.vinto)}<p class="dom sola">${g.vinto===null?'Pareggio!':'Vince '+h(o.sq[g.vinto].nome)+'!'}</p></div><p class="nota">${g.vinto===null?'Nessuno ruba punti':furti(o,g)}</p>`}
+  :g.st!=='svelata'?`<p class="nota duello">${sg(g.turno)}<b>${g.nomi?h(g.nomi[0]):A}</b> contro ${sg(g.contro)}<b>${g.nomi?h(g.nomi[1]):V}</b></p>`+provaTV(o,g)
+  :`<div class="grande">${g.vinto===null?'':sg(g.vinto)}<p class="dom sola">${g.vinto===null?'Pareggio!':'Vince '+h(o.sq[g.vinto].nome)+'!'}</p></div><p class="nota">${g.vinto===null?'Nessuno ruba punti':furti(o,g)}</p>${g.m==='vassoio'?`<p class="nota mini">${g.x.join(' ')}</p>`:''}`}
  else if(o.fase==='scossa'){t=`${h(g.c)}, ${g.n+1} di ${g.tot}`;if(!g.fine)tocca=g.turno;
   m=`<p class="dom ${g.letta?'sola':''}">${h(g.d)}</p><div class="ops otto">${g.voci.map(v=>`<div class="op ${v.sq!==null?(v.ok?'presa s'+v.sq:'scossa'):v.ok===false?'scossa':''}">${v.sq!==null?sg(v.sq):''}${h(v.t)}</div>`).join('')}</div><p class="nota">${g.fine?h((g.ultimo&&!g.ultimo.ok?'Scossa per '+o.sq[g.ultimo.sq].nome+'! ':'')+g.nota):g.letta?'Tra poco si aprono le risposte. Comincia '+h(o.sq[g.turno].nome):'Di turno: '+h(o.sq[g.turno].nome)}</p>`}
  else if(LC(o.fase)||(o.fase==='triello'&&g.st!=='scelta')){const L=LC(o.fase),nm=i=>h(o.sq[i].nome);
@@ -244,7 +258,11 @@ function disegnaSquadra(o,c){
   else m=`<h2>Tocca a voi</h2><p>Una sola è sbagliata: evitatela.</p><div class="scelte due">${g.voci.map((v,k)=>`<button data-a="pesca" data-k="${k}" ${v.sq!==null?'disabled':''}>${h(v.t)}</button>`).join('')}</div>`}
  else if(o.fase==='sfida'){const A=h(o.sq[g.turno].nome),V=g.contro===undefined?'':h(o.sq[g.contro].nome),dentro=g.turno===i||g.contro===i;
   if(g.st==='avversario')m=g.turno!==i?attesa('Sceglie '+A,'Potrebbe sfidare voi!'):`<h2>Chi volete sfidare?</h2><p>Toccate quanti punti mettete in palio. Se vincete li rubate, se perdete li rubano a voi.</p>${o.sq.map((x,k)=>k===i?'':`<div class="scelte rivale"><p>${sg(k)}<b>${h(x.nome)}</b> ${x.punti>0?'ha '+pt(x.punti):'non ha punti da rubare'}</p><div>${[1,2,3].map(p=>`<button data-a="sfida" data-k="${k*3+p-1}" ${x.punti>0?'':'disabled'} aria-label="${pt(p)} contro ${h(x.nome)}">${p}</button>`).join('')}</div></div>`).join('')}<button class="vuoto" data-a="sfida" data-k="-1">Passiamo, niente sfida</button>`;
-  else if(g.st==='pronti')m=dentro?`<div class="att"><p>Contro ${g.turno===i?V:A}, in palio ${pt(g.posta)}</p><h2 class="segreto">${h(g.t)}</h2><p>${h(g.d)}</p></div>`:attesa(g.giudici?'Siete i giudici!':A+' contro '+V,g.giudici?'Guardate le due squadre e dite alla regia chi vince.':guarda+'.');
+  else if(g.st!=='svelata'){const mio=g.nomi?h(g.nomi[g.turno===i?0:1]):'';
+   if(!dentro)m=attesa(g.giudici?'Siete i giudici!':A+' contro '+V,g.giudici?'Guardate le due squadre e dite alla regia chi vince.':guarda+'.');
+   else if(g.m==='lettera'&&g.st==='tempo'&&!g.mie)m=`<h2>Parole con la ${g.x}</h2>${barra(g,g.sec)}${g.temi.map((x,k)=>`<label class="parola">${h(x)}<input id="p${i}_${k}" data-parola="${k}" maxlength="30" autocomplete="off" autocorrect="off" placeholder="${g.x}..."></label>`).join('')}<button class="pieno" data-a="parole">Consegna</button>`;
+   else if(g.m==='lettera'&&g.st!=='pronti')m=attesa('Parole consegnate','Ora guardate la TV.');
+   else m=`<div class="att"><p>Contro ${g.turno===i?V:A}, in palio ${pt(g.posta)}</p>${mio?`<h2>Gioca ${mio}!</h2>`:''}<h2 class="segreto">${h(g.t)}</h2><p>${h(g.d)}</p></div>`}
   else m=attesa(g.vinto===null?'Pareggio':g.vinto===i?'Avete vinto la sfida!':dentro?'Sfida persa':'Vince '+h(o.sq[g.vinto].nome),g.vinto===null?'Nessuno ruba punti.':furti(o,g)+'.')}
  else if(LC(o.fase)){const sv=g.st==='svelata',mia=sv?g.risp[i]:g.mia;
   m=g.st==='letta'?attesa(guarda,'Qui compariranno le risposte. La squadra più veloce prende un punto in più.')+(o.fase==='colpo'?'':g.mira[i]!==null?`<p class="sol">Colpo cattivo contro ${h(o.sq[g.mira[i]].nome)}: ora dovete indovinare.</p>`:o.colpi[i]?'':`<h2>Colpo cattivo</h2><p>Una volta sola: +2 rubati se indovinate, 1 regalato se sbagliate. Contro chi?</p><div class="scelte due">${vittime(o,i,'colpo')}</div>`):`<h2>${sv?'Risposta':mia===null?'Scegliete':'Risposta inviata'}</h2>${sv?'':barra(g,25)}<div class="scelte">${g.o.map((x,k)=>`<button data-a="rispondi" data-k="${k}" class="${x.ok?'si':sv&&mia===k?'no':mia===k?'mia':''}" ${sv||mia!==null?'disabled style="opacity:'+(x.ok||mia===k?1:.45)+'"':''}>${h(x.t)}</button>`).join('')}</div><p>${sv?(mia===null?'Tempo scaduto':g.o[mia].ok?(g.veloce===i?'Giusto, e siete i più veloci: +'+(g.vale+1):'Giusto: +'+g.vale):'Sbagliato'):''}${sv&&g.furti.length?'<br>'+furti(o,g):''}</p>`}
@@ -265,15 +283,15 @@ function disegnaRegia(o,c){
  if(!o.intro&&g.st==='scelta'&&o.fase!=='triello')info=`${h(o.sq[g.turno].nome)} sceglie ${DUE(o.fase)?'la difficoltà':o.fase==='sfida'?'la prova':'la categoria'} dal telefono.`;
  else if(!o.intro){if(o.fase==='scossa')info=`${g.n+1} di ${g.tot}, ${h(g.c)}: ${h(g.d)}. ${g.letta?leggi:g.fine?h(g.nota):'Di turno: '+h(o.sq[g.turno].nome)+'.'}`;
   if(LC(o.fase))info=`Domanda ${g.vale>1?'difficile':'facile'}, ${g.n+1} di ${g.tot}, ${h(g.c)}: ${h(g.d)} ${h(g.e)}${g.st==='letta'?'<br>'+leggi+(o.fase==='lampo'?' Chi vuole può usare il colpo cattivo.':''):''}`;
-  if(o.fase==='sfida')info=`${g.n+1} di ${g.tot}. ${g.st==='avversario'?h(o.sq[g.turno].nome)+' decide chi sfidare e quanti punti mettere in palio.':h(o.sq[g.turno].nome)+' contro '+h(o.sq[g.contro].nome)+', in palio '+pt(g.posta)+'.<br><b>'+h(g.t)+'.</b> '+h(g.d)+(g.st==='svelata'?'<br><b>'+(g.vinto===null?'Pareggio':furti(o,g))+'.</b>':'')}`;
+  if(o.fase==='sfida')info=`${g.n+1} di ${g.tot}. ${g.st==='avversario'?h(o.sq[g.turno].nome)+' decide chi sfidare e quanti punti mettere in palio.':(g.nomi?h(g.nomi[0])+' ('+h(o.sq[g.turno].nome)+') contro '+h(g.nomi[1])+' ('+h(o.sq[g.contro].nome)+')':h(o.sq[g.turno].nome)+' contro '+h(o.sq[g.contro].nome))+', in palio '+pt(g.posta)+'.<br><b>'+h(g.t)+'.</b> '+h(g.d)+(g.m==='caccia'?'<br><b>Da trovare: '+h(g.x)+'.</b>':g.m==='chi'&&g.x?'<br><b>'+h(g.nomi[0])+' è '+h(g.x[0])+', '+h(g.nomi[1])+' è '+h(g.x[1])+'.</b>':g.m==='lettera'&&g.st==='voto'?'<br><b>Contate le parole valide sulla TV: vince chi ne ha di più.</b>':'')+(g.st==='svelata'?'<br><b>'+(g.vinto===null?'Pareggio':furti(o,g))+'.</b>':'')}`;
   if(DUE(o.fase))info=`${g.n+1} di ${g.tot}, ${h(o.sq[g.turno].nome)}: ${h(g.c)}. ${g.st==='pronti'?'Quando sono pronti fate partire il tempo.':g.st==='tempo'?'Valgono solo le risposte dei compagni.':g.vinto===null?'Non indovinato.':'Indovinato.'}`;
   if(BUZZ(o.fase))info=`${g.n+1} di ${g.tot}, ${h(g.c)}. ${g.st==='prenotata'?'<b>Risponde '+h(o.sq[g.chi].nome)+'.</b>':g.st==='svelata'?'':o.fase==='canzoni'?'<b>Fate partire la musica.</b>':'Leggete l\'indizio: '+h(g.indizi[g.passo-1])+'.'}`;
   if(o.fase==='triello')info=`Domanda ${g.n+1} di ${g.tot}, ${h(o.sq[g.turno].nome)}. ${g.st==='scelta'?'Deve scegliere la casella.':h(g.d)+(g.st==='letta'?'<br>'+leggi:g.st==='furto'?'<br><b>Ha sbagliato: le altre possono rubare.</b>':'')}`}
  if(o.fase==='lobby')info=o.sq.map(x=>h(x.nome)+': '+(x.on?'collegata':'non ancora')).join('<br>');
- return `<div class="tel regia"><h2>${dove}</h2><p>${info}</p>${o.sol&&!o.intro?`<p class="sol">${h(o.sol)}</p>`:''}${g.scade?barra(g,DUE(o.fase)?60:g.st==='furto'?15:25):''}
- ${o.fase==='sfida'&&g.st==='pronti'&&!o.intro?`<button class="pieno verde" data-a="esito" data-k="0">Ha vinto ${h(o.sq[g.turno].nome)}</button><button class="pieno verde" data-a="esito" data-k="1">Ha vinto ${h(o.sq[g.contro].nome)}</button><button class="pieno" data-a="esito" data-k="2">Pareggio</button>`:''}${DUE(o.fase)&&g.st==='tempo'?'<button class="pieno verde" data-a="esito" data-k="1">Indovinato!</button>':''}${g.st==='prenotata'?(o.fase==='canzoni'?'<button class="pieno verde" data-a="esito" data-k="2">Film e titolo: +2</button><button class="pieno verde" data-a="esito" data-k="1">Solo il film: +1</button>':`<button class="pieno verde" data-a="esito" data-k="1">Giusto: +${5-g.passo}</button>`)+'<button class="pieno" data-a="esito" data-k="0">Sbagliato</button>':''}
+ return `<div class="tel regia"><h2>${dove}</h2><p>${info}</p>${o.sol&&!o.intro?`<p class="sol">${h(o.sol)}</p>`:''}${g.scade?barra(g,DUE(o.fase)?60:o.fase==='sfida'?g.sec:g.st==='furto'?15:25):''}
+ ${o.fase==='sfida'&&g.decidi&&!o.intro?`<button class="pieno verde" data-a="esito" data-k="0">Ha vinto ${h(o.sq[g.turno].nome)}</button><button class="pieno verde" data-a="esito" data-k="1">Ha vinto ${h(o.sq[g.contro].nome)}</button><button class="pieno" data-a="esito" data-k="2">Pareggio</button>`:''}${DUE(o.fase)&&g.st==='tempo'?'<button class="pieno verde" data-a="esito" data-k="1">Indovinato!</button>':''}${g.st==='prenotata'?(o.fase==='canzoni'?'<button class="pieno verde" data-a="esito" data-k="2">Film e titolo: +2</button><button class="pieno verde" data-a="esito" data-k="1">Solo il film: +1</button>':`<button class="pieno verde" data-a="esito" data-k="1">Giusto: +${5-g.passo}</button>`)+'<button class="pieno" data-a="esito" data-k="0">Sbagliato</button>':''}
  ${o.avanti?`<button class="pieno" data-a="avanti">${o.avanti}</button>`:''}
- ${o.fase==='lobby'?'<button class="vuoto" data-a="corta">Prova breve: un turno per gioco</button>':''}
+ ${o.fase==='sfida'&&g.st==='pronti'&&g.nomi?'<button class="vuoto" data-a="altri">Estrai altri nomi</button>':''}${o.fase==='lobby'?'<button class="vuoto" data-a="corta">Prova breve: un turno per gioco</button>':''}
  <div>${o.sq.map((x,k)=>`<div class="riga">${sg(k)}<span>${h(x.nome)}</span><b>${x.punti}</b><button data-a="punti" data-q="${k}" data-d="-1" aria-label="Togli 1 a ${h(x.nome)}">−1</button><button data-a="punti" data-q="${k}" data-d="1" aria-label="Aggiungi 1 a ${h(x.nome)}">+1</button></div>`).join('')}</div>
  <div class="piccoli"><button class="vuoto" data-a="annulla">Annulla l'ultima mossa</button>${o.fase!=='finale'&&o.fase!=='lobby'?`<button class="vuoto" data-a="salta">${c.arma==='salta'?'Sicuri? Tocca ancora':'Salta la manche'}</button>`:''}<button class="vuoto" data-a="azzera">${c.arma==='azzera'?'Sicuri? Tocca ancora':'Nuova partita'}</button><button class="vuoto" data-a="esci">Esci dalla regia</button></div></div>`}
 
@@ -285,7 +303,8 @@ function cliente(el,ruolo,sq,pin){
  const disegna=()=>{if(!c.o)return;const t=(ruolo==='tv'?disegnaTV:ruolo==='regia'?disegnaRegia:disegnaSquadra)(c.o,c);
   if(t===c.html)return;const vecchi={};el.querySelectorAll('input').forEach(x=>vecchi[x.id]=[x.value,x===document.activeElement]);
   c.html=t;el.innerHTML=t;pittura(el.querySelector('.tela'),ruolo==='tv'?c.tela:(c.tratti||[]).join('|'));el.querySelectorAll('input').forEach(x=>{const w=vecchi[x.id];if(w){x.value=w[0];if(w[1])x.focus()}})};
- const ricevi=n=>{c.delta=n.now-Date.now();if(n.uguale||(c.o&&n.v<c.o.v))return;const p=c.o;c.o=n;if(!(n.fase==='disegno'&&n.g&&(n.g.st==='tempo'||n.g.st==='svelata'))){c.tratti=[];c.tela='';c.spedito=''}if(LC(n.fase)&&n.g.st==='aperta'&&c.vista!==n.g.i){c.vista=n.g.i;c.t0=performance.now()}if(n.g&&n.g.st==='letta')c.vista=null;if(ruolo==='tv'&&p)rumore(p,n);disegna()};
+ const ricevi=n=>{c.delta=n.now-Date.now();if(n.uguale||(c.o&&n.v<c.o.v))return;if(ruolo==='squadra'&&n.fase==='sfida'&&n.g.st==='voto')consegna();const p=c.o;c.o=n;if(n.fase==='sfida'&&n.g.st==='pronti')c.consegnato=null;if(!(n.fase==='disegno'&&n.g&&(n.g.st==='tempo'||n.g.st==='svelata'))){c.tratti=[];c.tela='';c.spedito=''}if(LC(n.fase)&&n.g.st==='aperta'&&c.vista!==n.g.i){c.vista=n.g.i;c.t0=performance.now()}if(n.g&&n.g.st==='letta')c.vista=null;if(ruolo==='tv'&&p)rumore(p,n);disegna()};
+ const consegna=()=>{const l=[...el.querySelectorAll('[data-parola]')];if(!l.length||c.consegnato===c.o.g.n)return;c.consegnato=c.o.g.n;const w=l.map(x=>x.value);l.forEach(x=>{x.disabled=true});return manda({t:'parole',sq,w}).then(ok=>{if(!ok)c.consegnato=null;c.html='';disegna()})};
  const rumore=(p,n)=>{const a=p.g||{},b=n.g||{};
   if(n.fase!==p.fase||n.intro!==p.intro)return suoni.via();
   if(n.fase==='scossa'&&b.i===a.i&&(b.voci||[]).filter(x=>x.sq!==null).length>(a.voci||[]).filter(x=>x.sq!==null).length)return b.ultimo.ok?suoni.si():suoni.scossa();
@@ -309,6 +328,7 @@ function cliente(el,ruolo,sq,pin){
  el.addEventListener('click',async e=>{if(ruolo==='tv'&&!ac&&!e.target.closest('[data-a]')){ac=new (window.AudioContext||window.webkitAudioContext)();disegna()}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,g=c.o?.g||{};
   if(a==='suono'){ac=new (window.AudioContext||window.webkitAudioContext)();suoni.via();return disegna()}
   if(a==='esci')return c.esci();
+  if(a==='parole')return consegna();
   if(a==='pulisci'||a==='indietro'){c.tratti=a==='pulisci'?[]:c.tratti.slice(0,-1);return pittura(el.querySelector('.tela'),c.tratti.join('|'))}
   if(a==='rinomina'){c.rinomina=true;return disegna()}
   if((a==='azzera'||a==='salta')&&c.arma!==a){c.arma=a;disegna();setTimeout(()=>{c.arma=null;disegna()},4000);return}
@@ -326,6 +346,7 @@ function cliente(el,ruolo,sq,pin){
  let ultimo=0,secondo=0;
  const orologio=setInterval(()=>{el.querySelectorAll('[data-scade]').forEach(x=>{const r=+x.dataset.scade-(Date.now()+c.delta);x.style.transform=`scaleX(${Math.max(0,Math.min(1,r/(x.dataset.dur*1000)))})`;
    if(ruolo==='tv'){const s=Math.ceil(r/1000);if(s!==secondo&&s>0&&s<=5)suoni.tic();secondo=s}
+   if(r<=0&&ruolo==='squadra')consegna();
    if(r<=0&&ruolo!=='squadra'&&Date.now()-ultimo>1500){ultimo=Date.now();manda({t:'scaduto'})}})},200);
  if(ruolo==='tv')B.indirizzo().then(u=>{if(!u)return;try{const q=qrcode(0,'M');q.addData(u);q.make();c.qr=`<img alt="QR per entrare nel gioco" src="${q.createDataURL(8,0)}">`}catch(e){c.qr=h('Usate il link inviato nel gruppo')}disegna()}).catch(()=>{});
  (async function gira(){if(c.morto)return;await c.giro();setTimeout(gira,c.pausa||1000)})();
