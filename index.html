@@ -46,6 +46,8 @@ body:has(.tel){background:var(--carta) center/cover fixed #ecd7a6}
 .griglia button{padding:0;background:radial-gradient(120% 160% at 50% 0,#2b3570,var(--notte)) padding-box,var(--oro) border-box;color:var(--crema);border:2px solid transparent}
 
 /* regia */
+.regia .ascolta{display:block;text-align:center;text-decoration:none;background:#8f1d1d;color:#fff6dc;border-radius:12px;padding:16px;font-size:20px;font-weight:700}
+.regia .riserva{display:block;text-align:center;padding:8px;color:#5a1a12}
 .regia .sol{background:var(--notte);border-radius:10px;padding:14px 16px;font-size:21px;font-weight:700;color:#f8dc8c}
 .regia .riga{display:grid;grid-template-columns:minmax(0,1fr) auto 48px 48px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #7a522066}
 .regia .riga b{font-size:22px;font-variant-numeric:lining-nums tabular-nums}
@@ -290,7 +292,7 @@ function disegnaRegia(o,c){
  if(o.fase==='lobby')info=o.sq.map(x=>h(x.nome)+': '+(x.on?'collegata':'non ancora')).join('<br>');
  return `<div class="tel regia"><h2>${dove}</h2><p>${info}</p>${o.sol&&!o.intro?`<p class="sol">${h(o.sol)}</p>`:''}${g.scade?barra(g,DUE(o.fase)?60:o.fase==='sfida'?g.sec:g.st==='furto'?15:25):''}
  ${o.fase==='sfida'&&g.decidi&&!o.intro?`<button class="pieno verde" data-a="esito" data-k="0">Ha vinto ${h(o.sq[g.turno].nome)}</button><button class="pieno verde" data-a="esito" data-k="1">Ha vinto ${h(o.sq[g.contro].nome)}</button><button class="pieno" data-a="esito" data-k="2">Pareggio</button>`:''}${DUE(o.fase)&&g.st==='tempo'?'<button class="pieno verde" data-a="esito" data-k="1">Indovinato!</button>':''}${g.st==='prenotata'?(o.fase==='canzoni'?'<button class="pieno verde" data-a="esito" data-k="2">Film e titolo: +2</button><button class="pieno verde" data-a="esito" data-k="1">Solo il film: +1</button>':`<button class="pieno verde" data-a="esito" data-k="1">Giusto: +${5-g.passo}</button>`)+'<button class="pieno" data-a="esito" data-k="0">Sbagliato</button>':''}
- ${o.avanti?`<button class="pieno" data-a="avanti">${o.avanti}</button>`:''}
+ ${g.yt?`<a class="ascolta" href="https://www.youtube.com/watch?v=${h(g.yt)}" target="canzone">&#9654; Ascolta la canzone</a><a class="riserva" href="https://www.youtube.com/results?search_query=${encodeURIComponent(o.sol)}" target="canzone">Non parte? Cercala su YouTube</a>`:''}${o.avanti?`<button class="pieno" data-a="avanti">${o.avanti}</button>`:''}
  ${o.fase==='sfida'&&g.st==='pronti'&&g.nomi?'<button class="vuoto" data-a="altri">Estrai altri nomi</button>':''}${o.fase==='lobby'?'<button class="vuoto" data-a="corta">Prova breve: un turno per gioco</button>':''}
  <div>${o.sq.map((x,k)=>`<div class="riga">${sg(k)}<span>${h(x.nome)}</span><b>${x.punti}</b><button data-a="punti" data-q="${k}" data-d="-1" aria-label="Togli 1 a ${h(x.nome)}">−1</button><button data-a="punti" data-q="${k}" data-d="1" aria-label="Aggiungi 1 a ${h(x.nome)}">+1</button></div>`).join('')}</div>
  <div class="piccoli"><button class="vuoto" data-a="annulla">Annulla l'ultima mossa</button>${o.fase!=='finale'&&o.fase!=='lobby'?`<button class="vuoto" data-a="salta">${c.arma==='salta'?'Sicuri? Tocca ancora':'Salta la manche'}</button>`:''}<button class="vuoto" data-a="azzera">${c.arma==='azzera'?'Sicuri? Tocca ancora':'Nuova partita'}</button><button class="vuoto" data-a="esci">Esci dalla regia</button></div></div>`}
