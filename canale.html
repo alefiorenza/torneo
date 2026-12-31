@@ -16,6 +16,8 @@ const T='torneo-prova-'+Math.random().toString(36).slice(2),ID='x',temi=[T+'/eco
   setInterval(()=>{if(!k.su)return;if(!polso)return k.ws.close();polso=false;k.ws.send(new Uint8Array([0xC0,0]))},30000);
   k.apri=apri;k.manda=(tema,testo)=>{if(k.su&&k.ws.readyState===1){k.ws.send(pacco(0x30,[...str(T+'/'+tema),...enc.encode(testo)]))}};apri();return k}
 
-const U=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'].map((u,n)=>(R[n]={t:[]},{n,u,k:linea(u)}));
+const U=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://test.mosquitto.org:8081/mqtt'].map((u,n)=>(R[n]={t:[]},{n,u,k:linea(u)}));
 setInterval(()=>{U.forEach(x=>x.k.manda('eco',JSON.stringify({n:x.n,a:Date.now()})));document.getElementById('e').innerHTML=U.map(x=>{const t=R[x.n].t;return '<p><b>Centralino '+(x.n+1)+'</b>: '+(x.k.su?'collegato':'non collegato')+(t.length?', andata e ritorno '+Math.round(t.slice(-10).reduce((a,b)=>a+b,0)/Math.min(10,t.length))+' millesimi, risposte '+t.length:'')+'</p>'}).join('')},500);
+</script><pre id="p"></pre><script>
+[['controllo https','wss://ws.postman-echo.com/raw'],['emqx','wss://broker.emqx.io:8084/mqtt'],['hivemq','wss://broker.hivemq.com:8884/mqtt'],['eclipse','wss://mqtt.eclipseprojects.io:443/mqtt'],['mosquitto','wss://test.mosquitto.org:8081/mqtt']].forEach(([n,u])=>{const t=Date.now(),l=m=>document.getElementById('p').textContent+=n+' '+m+' '+(Date.now()-t)+'\n';const w=u.includes('mqtt')?new WebSocket(u,'mqtt'):new WebSocket(u);w.onopen=()=>l('aperto');w.onclose=e=>l('chiuso '+e.code)});
 </script>
