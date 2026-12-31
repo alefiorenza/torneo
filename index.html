@@ -151,7 +151,7 @@ body{font-variant-numeric:lining-nums}
 .parola{display:block;margin-top:8px}.parola input{margin-top:2px;width:100%}
 .tab.tre{font-size:1.6em;line-height:1.2;table-layout:fixed}.tab.tre th,.tab.tre td{padding:.2em .35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab.tre th:first-child{font-size:1.5em;line-height:1;width:25%}.tab.tre td:first-child{font-size:.8em}.tab.tre+.nota{margin:.35em 0 0;font-size:1.1em}.tab.tre .sg{width:1.2em;height:1.2em}.tab td.no{text-decoration:line-through;opacity:.45}.tab td.doppia{opacity:.5;font-style:italic}.tab td.doppia:before{content:'= '}.tab td.si{font-weight:700;color:#1f6b45}.tab td.vuota{opacity:.35}
 .segna{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.segna p{grid-column:1/-1;margin:6px 0 0;font-weight:700}.segna>b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:20px}.segna>b .sg{width:30px;height:30px}.segna button{min-height:48px;padding:6px 4px;font-size:16px;overflow-wrap:anywhere;border-radius:8px;border:2px solid #1f6b45;background:#e3f2e6;color:#174f33;font-weight:700}.segna button.no{border-color:#8f1d1d;background:#f3dcd6;color:#8f1d1d;text-decoration:line-through}.segna button.doppia{border-color:#a87a2a;background:#f6e8c4;color:#6b4a10;font-style:italic}.segna button:disabled{opacity:.4;border-color:#aaa;background:none;color:#555}
-.lobby h2.vuota{opacity:.55;font-style:italic;font-size:1.35em}.sq b:empty{display:none}
+.sq b:empty{display:none}
 </style></head><body><div id="app"></div>
 <script>//---------------------------------------------------------------------
 //
@@ -2504,7 +2504,7 @@ const provaTV=(o,g)=>{const tit=x=>`<p class="dom sola" style="font-size:4.2em">
 /* TABELLONE */
 function disegnaTV(o,c){
  const g=o.g||{};let m='',t='',tocca=null;
- if(o.fase==='lobby')m=`<div class="lobby"><div class="su"><h1>Il torneo delle cattive</h1><p>Inquadrate il codice con un telefono per squadra, toccate la vostra e inventate un nome.</p>${ac?'':'<button class="suono" data-a="suono">Attiva i suoni</button>'}</div><div class="specchio"><div class="qr">${c.qr||'Qui comparirà il QR'}</div></div><div class="squadre">${o.sq.map((x,i)=>`<div class="${x.on?'on':''}">${sg(i)}<h2 class="${x.on?'':'vuota'}">${x.on?h(x.nome):'Che nome avete?'}</h2><ul>${o.comp[i].split(', ').map(n=>`<li>${h(n)}</li>`).join('')}</ul><small>${x.on?'Collegata':'Nome da scegliere'}</small></div>`).join('')}</div></div>`;
+ if(o.fase==='lobby')m=`<div class="lobby"><div class="su"><h1>Il torneo delle cattive</h1><p>Inquadrate il codice con un telefono per squadra, toccate la vostra e inventate un nome.</p>${ac?'':'<button class="suono" data-a="suono">Attiva i suoni</button>'}</div><div class="specchio"><div class="qr">${c.qr||'Qui comparirà il QR'}</div></div><div class="squadre">${o.sq.map((x,i)=>`<div class="${x.on?'on':''}">${sg(i)}${x.on?`<h2>${h(x.nome)}</h2>`:''}<ul>${o.comp[i].split(', ').map(n=>`<li>${h(n)}</li>`).join('')}</ul><small>${x.on?'Collegata':'In attesa'}</small></div>`).join('')}</div></div>`;
  else if(o.intro)m=`<div class="regole"><h1>${nomi[o.fase]}</h1><ul>${regole[o.fase].map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
  else if(g.st==='scelta'&&o.fase!=='triello'){tocca=g.turno;t=`${o.fase==='lampo'?(g.n%2?'Domanda difficile, ':'Domanda facile, '):''}${g.n+1} di ${g.tot}`;
   m=`<p class="dom">${DUE(o.fase)?'Quanto difficile?':o.fase==='sfida'?'Scegliete la prova':'Scegliete la categoria'}</p>${carte(g)}<p class="nota">Sceglie ${h(o.sq[g.turno].nome)}</p>`}
