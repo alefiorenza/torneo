@@ -151,6 +151,7 @@ body{font-variant-numeric:lining-nums}
 .parola{display:block;margin-top:8px}.parola input{margin-top:2px;width:100%}
 .tab.tre{font-size:1.6em;line-height:1.2;table-layout:fixed}.tab.tre th,.tab.tre td{padding:.2em .35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab.tre th:first-child{font-size:1.5em;line-height:1;width:25%}.tab.tre td:first-child{font-size:.8em}.tab.tre+.nota{margin:.35em 0 0;font-size:1.1em}.tab.tre .sg{width:1.2em;height:1.2em}.tab td.no{text-decoration:line-through;opacity:.45}.tab td.doppia{opacity:.5;font-style:italic}.tab td.doppia:before{content:'= '}.tab td.si{font-weight:700;color:#1f6b45}.tab td.vuota{opacity:.35}
 .segna{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.segna p{grid-column:1/-1;margin:6px 0 0;font-weight:700}.segna>b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:20px}.segna>b .sg{width:30px;height:30px}.segna button{min-height:48px;padding:6px 4px;font-size:16px;overflow-wrap:anywhere;border-radius:8px;border:2px solid #1f6b45;background:#e3f2e6;color:#174f33;font-weight:700}.segna button.no{border-color:#8f1d1d;background:#f3dcd6;color:#8f1d1d;text-decoration:line-through}.segna button.doppia{border-color:#a87a2a;background:#f6e8c4;color:#6b4a10;font-style:italic}.segna button:disabled{opacity:.4;border-color:#aaa;background:none;color:#555}
+.lobby h2.vuota{opacity:.55;font-style:italic;font-size:1.35em}.sq b:empty{display:none}
 </style></head><body><div id="app"></div>
 <script>//---------------------------------------------------------------------
 //
@@ -2503,7 +2504,7 @@ const provaTV=(o,g)=>{const tit=x=>`<p class="dom sola" style="font-size:4.2em">
 /* TABELLONE */
 function disegnaTV(o,c){
  const g=o.g||{};let m='',t='',tocca=null;
- if(o.fase==='lobby')m=`<div class="lobby"><div class="su"><h1>Il torneo delle cattive</h1><p>Inquadrate il codice con un telefono per squadra, toccate la vostra e datele un nome.</p>${ac?'':'<button class="suono" data-a="suono">Attiva i suoni</button>'}</div><div class="specchio"><div class="qr">${c.qr||'Qui comparirà il QR'}</div></div><div class="squadre">${o.sq.map((x,i)=>`<div class="${x.on?'on':''}">${sg(i)}<h2>${h(x.nome)}</h2><ul>${o.comp[i].split(', ').map(n=>`<li>${h(n)}</li>`).join('')}</ul><small>${x.on?'Collegata':'In attesa'}</small></div>`).join('')}</div></div>`;
+ if(o.fase==='lobby')m=`<div class="lobby"><div class="su"><h1>Il torneo delle cattive</h1><p>Inquadrate il codice con un telefono per squadra, toccate la vostra e inventate un nome.</p>${ac?'':'<button class="suono" data-a="suono">Attiva i suoni</button>'}</div><div class="specchio"><div class="qr">${c.qr||'Qui comparirà il QR'}</div></div><div class="squadre">${o.sq.map((x,i)=>`<div class="${x.on?'on':''}">${sg(i)}<h2 class="${x.on?'':'vuota'}">${x.on?h(x.nome):'Che nome avete?'}</h2><ul>${o.comp[i].split(', ').map(n=>`<li>${h(n)}</li>`).join('')}</ul><small>${x.on?'Collegata':'Nome da scegliere'}</small></div>`).join('')}</div></div>`;
  else if(o.intro)m=`<div class="regole"><h1>${nomi[o.fase]}</h1><ul>${regole[o.fase].map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
  else if(g.st==='scelta'&&o.fase!=='triello'){tocca=g.turno;t=`${o.fase==='lampo'?(g.n%2?'Domanda difficile, ':'Domanda facile, '):''}${g.n+1} di ${g.tot}`;
   m=`<p class="dom">${DUE(o.fase)?'Quanto difficile?':o.fase==='sfida'?'Scegliete la prova':'Scegliete la categoria'}</p>${carte(g)}<p class="nota">Sceglie ${h(o.sq[g.turno].nome)}</p>`}
@@ -2542,7 +2543,7 @@ const attesa=(t,p='')=>`<div class="att"><h2>${t}</h2>${p?`<p>${p}</p>`:''}</div
 function disegnaSquadra(o,c){
  const i=c.sq,g=o.g||{},io=o.sq[i];let m='';
  const guarda='Guardate la TV';
- if(!io.on||c.rinomina)m=`<h2>Date un nome alla squadra</h2><p>${h(o.comp[i])}</p><input id="nome${i}" data-campo="nome" maxlength="22" placeholder="${h(io.nome)}" autocomplete="off" aria-label="Nome della squadra"><p>Se lasciate vuoto resta ${h(io.nome)}.</p><button class="pieno" data-a="entra">Entriamo</button><button class="vuoto" data-a="esci">Non è la nostra squadra</button>`;
+ if(!io.on||c.rinomina)m=`<h2>Date un nome alla squadra</h2><p>${h(o.comp[i])}</p><input id="nome${i}" data-campo="nome" maxlength="22" placeholder="${io.on?h(io.nome):'Inventatene uno'}" autocomplete="off" aria-label="Nome della squadra"><p class="manca">${io.on?'Se lasciate vuoto resta '+h(io.nome)+'.':'Lo vedranno tutti in TV.'}</p><button class="pieno" data-a="entra">Entriamo</button><button class="vuoto" data-a="esci">Non è la nostra squadra</button>`;
  else if(o.fase==='lobby')m=attesa('Ci siete!','Il via lo dà la regia, da un altro schermo.')+'<button class="vuoto" data-a="rinomina">Cambia il nome della squadra</button><button class="vuoto" data-a="esci">Cambia squadra o apri la regia</button>';
  else if(o.intro)m=attesa(nomi[o.fase],regole[o.fase].join(' '));
  else if(g.st==='scelta'&&o.fase!=='triello'){
@@ -2581,7 +2582,7 @@ function disegnaSquadra(o,c){
   else if(g.st==='letta')m=attesa(guarda,'Qui compariranno le risposte per il campione.');
   else m=`<h2>${g.st==='svelata'?'Risposta':'Scegliete'}</h2>${barra(g,25)}<div class="scelte">${g.o.map((x,k)=>`<button data-a="rispondi" data-k="${k}" class="${x.ok?'si':g.risp===k?'no':''}" ${g.st==='svelata'?'disabled style="opacity:'+(x.ok||g.risp===k?1:.45)+'"':''}>${h(x.t)}</button>`).join('')}</div><p>${g.st==='svelata'?segno(g.delta)+' punti':''}</p>`}
  else{const top=Math.max(...o.sq.map(x=>x.punti));m=attesa(io.punti===top?'Avete vinto!':'Grazie per aver giocato','Chiudete con '+io.punti+' punti.')}
- return `<div class="tel s${i}"><div class="testa">${sg(i)}<span>${h(io.nome)}</span><b>${io.punti}</b></div>${m}</div>`}
+ return `<div class="tel s${i}"><div class="testa">${sg(i)}<span>${io.on?h(io.nome):'La vostra squadra'}</span><b>${io.punti}</b></div>${m}</div>`}
 
 /* REGIA */
 function disegnaRegia(o,c){
@@ -2595,7 +2596,7 @@ function disegnaRegia(o,c){
   if(BUZZ(o.fase))info=`${g.n+1} di ${g.tot}, ${h(g.c)}. ${g.st==='prenotata'?'<b>Risponde '+h(o.sq[g.chi].nome)+'.</b>':g.st==='svelata'?'':o.fase==='canzoni'?'<b>Fate partire la musica.</b>':'Leggete l\'indizio: '+h(g.indizi[g.passo-1])+'.'}`;
   if(o.fase==='lettera')info=g.st==='pronti'?'Quando sono pronti, fate partire il tempo: la lettera compare in quel momento.':g.st==='tempo'?`Lettera <b>${g.x}</b>. Hanno consegnato: ${o.sq.filter((_,i)=>g.fatte[i]).map(x=>h(x.nome)).join(', ')||'nessuno'}.`:g.st==='voto'?`Lettera <b>${g.x}</b>. <b>Toccate le parole che non valgono</b>, toccatele di nuovo per rimetterle. Quelle uguali tra squadre sono già escluse.`:'Punti assegnati.';
   if(o.fase==='triello')info=`Domanda ${g.n+1} di ${g.tot}, ${h(o.sq[g.turno].nome)}. ${g.st==='scelta'?'Deve scegliere la casella.':h(g.d)+(g.st==='letta'?'<br>'+leggi:g.st==='furto'?'<br><b>'+(g.chi===null?'Sbagliato: aspettate che una squadra si prenoti.':'Si è prenotata '+h(o.sq[g.chi].nome)+', risponde dal telefono.')+'</b>':'')}`}
- if(o.fase==='lobby')info=o.sq.map(x=>h(x.nome)+': '+(x.on?'collegata':'non ancora')).join('<br>');
+ if(o.fase==='lobby')info=o.sq.map((x,i)=>x.on?h(x.nome)+': collegata':['Mela','Rosa','Lampada'][i]+': deve ancora scegliere il nome').join('<br>');
  return `<div class="tel regia"><h2>${dove}</h2><p>${info}</p>${o.sol&&!o.intro?`<p class="sol">${h(o.sol)}</p>`:''}${g.scade?barra(g,DUE(o.fase)?60:o.fase==='sfida'||o.fase==='lettera'?g.sec:g.st==='furto'?15:25):''}
  ${o.fase==='lettera'&&g.st==='voto'?`<div class="segna">${o.sq.map((x,q)=>`<b>${sg(q)}${g.punti[q]}</b>`).join('')}${g.temi.map((t,i)=>`<p>${h(t)}</p>${[0,1,2].map(q=>{const w=g.parole[q]?g.parole[q][i]:'',v=g.voti[q][i];return `<button data-a="segna" data-k="${q*5+i}" class="${v}" ${w?'':'disabled'}>${h(w)||'...'}</button>`}).join('')}`).join('')}</div>`:''}${o.fase==='sfida'&&g.decidi&&!o.intro?`<button class="pieno verde" data-a="esito" data-k="0">Ha vinto ${h(o.sq[g.turno].nome)}</button><button class="pieno verde" data-a="esito" data-k="1">Ha vinto ${h(o.sq[g.contro].nome)}</button><button class="pieno" data-a="esito" data-k="2">Pareggio</button>`:''}${DUE(o.fase)&&g.st==='tempo'?'<button class="pieno verde" data-a="esito" data-k="1">Indovinato!</button>':''}${g.st==='prenotata'?(o.fase==='canzoni'?'<button class="pieno verde" data-a="esito" data-k="2">Film e titolo: +2</button><button class="pieno verde" data-a="esito" data-k="1">Solo il film: +1</button>':`<button class="pieno verde" data-a="esito" data-k="1">Giusto: +${5-g.passo}</button>`)+'<button class="pieno" data-a="esito" data-k="0">Sbagliato</button>':''}
  ${g.yt?`<a class="ascolta" href="https://www.youtube.com/watch?v=${h(g.yt)}" target="canzone">&#9654; Ascolta la canzone</a><a class="riserva" href="https://www.youtube.com/results?search_query=${encodeURIComponent(o.sol)}" target="canzone">Non parte? Cercala su YouTube</a>`:''}${o.avanti?`<button class="pieno" data-a="avanti">${o.avanti}</button>`:''}
@@ -2645,7 +2646,7 @@ function cliente(el,ruolo,sq,pin){
   const m={t:a,sq:b.dataset.q?+b.dataset.q:sq,v:c.o.v};
   if(b.dataset.k)m.k=+b.dataset.k;if(b.dataset.d)m.d=+b.dataset.d;
   if(a==='pesca'||a==='rispondi')m.i=g.i;if(a==='rispondi'&&c.t0)m.ms=Math.round(performance.now()-c.t0);if(a==='parola')m.i=g.passo;
-  if(a==='entra')m.nome=el.querySelector('[data-campo=nome]').value;
+  if(a==='entra'){const n=el.querySelector('[data-campo=nome]');m.nome=n.value;if(!n.value.trim()&&!c.o.sq[sq].on){b.disabled=false;el.querySelector('.manca').innerHTML='<b>Prima scrivete un nome.</b>';n.focus();return}}
   if(a==='soluzione'){m.testo=el.querySelector('[data-campo=testo]').value;if(!m.testo.trim()){b.disabled=false;return}}
   const scelta=ruolo==='squadra'&&['rispondi','pesca','prenota','categoria','cella','colpo','sfida'].includes(a);
   if(scelta){b.classList.add('mia');b.parentElement.querySelectorAll('[data-a]').forEach(x=>{x.disabled=true});if(a==='rispondi'){const t=el.querySelector('h2');if(t)t.textContent='Risposta inviata'}}
@@ -2666,9 +2667,9 @@ function stato(ok){if(ok){avviso?.remove();avviso=null}else if(!avviso){avviso=d
 function apri(r,q,p){if(r==='squadra')memo.set({r,q,p});$app.innerHTML='';$app.style.height='100%';const d=document.createElement('div');d.className=r==='tv'?'tvbox':'';d.style.minHeight='100%';if(r!=='tv'){d.style.height='100%'}$app.append(d);cliente(d,r,q,p)}
 function inizio(err=''){
  $app.style.height='100%';
- $app.innerHTML=`<div class="tel"><h1>Il torneo delle cattive</h1><p>${h(err)||'Di che squadra siete?'}</p><div class="scelte" id="sq">${[0,1,2].map(i=>`<button class="sq s${i}" data-r="${i}">${sg(i)}<span><b>${['La Mela','La Rosa','La Lampada'][i]}</b><small></small></span></button>`).join('')}</div><button class="vuoto" data-r="tv">Questo è il tabellone TV</button><h2>Conducete voi?</h2><p>Dalla regia si dà il via e si va avanti.</p><input id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN della regia" aria-label="PIN della regia"><button class="vuoto" data-r="regia">Entra in regia</button></div>`;
+ $app.innerHTML=`<div class="tel"><h1>Il torneo delle cattive</h1><p>${h(err)||'Di che squadra siete?'}</p><div class="scelte" id="sq">${[0,1,2].map(i=>`<button class="sq s${i}" data-r="${i}">${sg(i)}<span><b></b><small>Simbolo: ${['mela','rosa','lampada'][i]}</small></span></button>`).join('')}</div><button class="vuoto" data-r="tv">Questo è il tabellone TV</button><h2>Conducete voi?</h2><p>Dalla regia si dà il via e si va avanti.</p><input id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN della regia" aria-label="PIN della regia"><button class="vuoto" data-r="regia">Entra in regia</button></div>`;
  if(location.hash==='#regia')$app.querySelectorAll('#sq,[data-r=tv]').forEach(x=>x.remove()),$app.querySelector('.tel p').textContent=err||'Da qui si conduce il gioco.';
- B.chiedi('tv',0,'',0).then(o=>$app.querySelectorAll('.sq').forEach((x,i)=>{x.querySelector('small').textContent=o.comp[i];x.querySelector('b').textContent=o.sq[i].nome})).catch(()=>{});
+ B.chiedi('tv',0,'',0).then(o=>$app.querySelectorAll('.sq').forEach((x,i)=>{x.querySelector('small').textContent=o.comp[i];x.querySelector('b').textContent=o.sq[i].on?o.sq[i].nome:''})).catch(()=>{});
  $app.querySelector('.tel').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;r==='tv'?apri('tv',0,''):r==='regia'?apri('regia',0,document.getElementById('pin').value.trim()):apri('squadra',+r,'')}}
 
 addEventListener('hashchange',()=>location.reload());
