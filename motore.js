@@ -783,54 +783,72 @@ function controlloLettera() {
 }
 
 /* CANALE DIRETTO: quando la regia è aperta fa lei da motore e risponde subito ai telefoni.
-   Qui si tiene la copia della partita e si raccolgono le mosse di chi non riesce a parlare con la regia. */
+Qui si tiene la copia della partita e si raccolgono le mosse di chi non riesce a parlare con la regia. */
 QUANTE.lettera = 3; // tre lettere diverse
 CANZONI.splice(6); // sei canzoni in tutto, due a squadra
-
 /* La sfida non ruba più: chi vince guadagna i punti in palio, chi perde non perde niente. */
 var rubaD_ = ruba, apriGiocoD_ = apriGioco, vistaD_ = vista, inviaD_ = invia;
 ruba = function (s, l, v, p) {
-  if (s.fase !== "sfida") return rubaD_(s, l, v, p);
-  s.sq[l].punti += p; s.g.furti.push({ l: l, v: v, p: p, solo: true });
+if (s.fase !== "sfida") return rubaD_(s, l, v, p);
+s.sq[l].punti += p; s.g.furti.push({ l: l, v: v, p: p, solo: true });
 };
 apriGioco = function (f, n, fatte, s) {
-  var g = apriGiocoD_(f, n, fatte, s);
-  if (f === "lettera") g.x = LETTERE.charAt(ordine(LETTERE.length, semeDi(s, 980))[n % LETTERE.length]);
-  return g;
+var g = apriGiocoD_(f, n, fatte, s);
+if (f === "lettera") g.x = LETTERE.charAt(ordine(LETTERE.length, semeDi(s, 980))[n % LETTERE.length]);
+return g;
 };
 vista = function (s, ruolo, sq, now) {
-  var o = vistaD_(s, ruolo, sq, now);
-  if (ruolo === "regia" && s.fase === "lettera" && !s.intro && s.g.st === "svelata" && s.g.n + 1 < giri(s)) o.avanti = "Prossima lettera";
-  return o;
+var o = vistaD_(s, ruolo, sq, now);
+if (ruolo === "regia" && s.fase === "lettera" && !s.intro && s.g.st === "svelata" && s.g.n + 1 < giri(s)) o.avanti = "Prossima lettera";
+if (s.fase === "lampo" && s.g.st === "scelta") o.g.sotto = LAMPO.map(function (x, k) { return quante(s.g.fatte, k) ? "difficile, 2 punti" : "facile, 1 punto"; });
+else if (s.fase === "lampo") o.g.vale = 1 + s.g.i % 2;
+return o;
 };
-
+/* Partita completa: si fanno tutte le domande. Le lampo sono due per categoria, prima la facile e poi la difficile. */
+QUANTE.scossa = SCOSSA.length; QUANTE.mimo = 6; QUANTE.lampo = LAMPO.length * 2; QUANTE.canzoni = CANZONI.length;
+QUANTE.chisono = CHISONO.length; QUANTE.disegno = 6; QUANTE.triello = TRIELLO.length * 3; QUANTE.colpo = COLPO.length;
+var libereT_ = libere, scegliT_ = scegliCategoria, chiudiT_ = chiudiLampo;
+libere = function (s) {
+return s.fase === "lampo" ? LAMPO.map(function (x, k) { return quante(s.g.fatte, k) < 2; }) : libereT_(s);
+};
+scegliCategoria = function (s, k) {
+var volta = quante(s.g.fatte, k);
+scegliT_(s, k);
+if (s.fase === "lampo") s.g.i = k * 2 + volta;
+};
+chiudiLampo = function (s) { // i punti seguono la domanda, non il turno
+var n = s.g.n;
+if (s.fase === "lampo") s.g.n = s.g.i % 2;
+chiudiT_(s); s.g.n = n;
+};
 var ATTESA_ = 4500, VIVA_ = 300;
 invia = function (ruolo, sq, pin, a) {
-  controlla_(ruolo, pin);
-  var c = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), regia = ruolo === "regia", l, r, id = c.get("ospite");
-  if (regia && (a.t === "ospita" || a.t === "salva" || a.t === "lascia")) {
-    l = LockService.getScriptLock(); l.waitLock(15000);
-    try {
-      if (a.t === "ospita") {
-        c.put("ospite", a.id, VIVA_); c.remove("coda");
-        return JSON.stringify({ s: leggi_(), prima: JSON.parse(P.getProperty("prima") || "null"), now: Date.now() });
-      }
-      if ((id && id !== a.id) || (!id && a.s && leggi_().v > a.s.v)) return JSON.stringify({ perso: true });
-      if (a.s) { scrivi_(a.s, a.prima); if (!a.prima) P.deleteProperty("prima"); }
-      r = JSON.parse(c.get("coda") || "[]"); if (r.length) c.remove("coda");
-      if (a.t === "lascia") c.remove("ospite"); else c.put("ospite", a.id, VIVA_);
-      return JSON.stringify({ q: r, now: Date.now() });
-    } finally { l.releaseLock(); }
-  }
-  if (!id) return inviaD_(ruolo, sq, pin, a);
-  if (DI_REGIA.indexOf(a.t) >= 0 && !regia) throw new Error("Solo la regia può farlo");
-  a.id = a.id || Utilities.getUuid();
-  l = LockService.getScriptLock(); l.waitLock(15000);
-  try { r = JSON.parse(c.get("coda") || "[]"); r.push({ r: ruolo, sq: sq, a: a }); c.put("coda", JSON.stringify(r), VIVA_); } finally { l.releaseLock(); }
-  var s = leggi_(), v = s.v, fine = Date.now() + ATTESA_;
-  while (s.v === v && Date.now() < fine) { Utilities.sleep(200); s = leggi_(); }
-  return JSON.stringify(vista(s, ruolo, sq, Date.now()));
+controlla_(ruolo, pin);
+var c = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), regia = ruolo === "regia", l, r, id = c.get("ospite");
+if (regia && (a.t === "ospita" || a.t === "salva" || a.t === "lascia")) {
+l = LockService.getScriptLock(); l.waitLock(15000);
+try {
+if (a.t === "ospita") {
+c.put("ospite", a.id, VIVA_); c.remove("coda");
+return JSON.stringify({ s: leggi_(), prima: JSON.parse(P.getProperty("prima") || "null"), now: Date.now() });
+}
+if ((id && id !== a.id) || (!id && a.s && leggi_().v > a.s.v)) return JSON.stringify({ perso: true });
+if (a.s) { scrivi_(a.s, a.prima); if (!a.prima) P.deleteProperty("prima"); }
+r = JSON.parse(c.get("coda") || "[]"); if (r.length) c.remove("coda");
+if (a.t === "lascia") c.remove("ospite"); else c.put("ospite", a.id, VIVA_);
+return JSON.stringify({ q: r, now: Date.now() });
+} finally { l.releaseLock(); }
+}
+if (!id) return inviaD_(ruolo, sq, pin, a);
+if (DI_REGIA.indexOf(a.t) >= 0 && !regia) throw new Error("Solo la regia può farlo");
+a.id = a.id || Utilities.getUuid();
+l = LockService.getScriptLock(); l.waitLock(15000);
+try { r = JSON.parse(c.get("coda") || "[]"); r.push({ r: ruolo, sq: sq, a: a }); c.put("coda", JSON.stringify(r), VIVA_); } finally { l.releaseLock(); }
+var s = leggi_(), v = s.v, fine = Date.now() + ATTESA_;
+while (s.v === v && Date.now() < fine) { Utilities.sleep(200); s = leggi_(); }
+return JSON.stringify(vista(s, ruolo, sq, Date.now()));
 };
+function controlloDiretto() { console.log(CANZONI.length + " " + Object.keys(QUANTE).map(function (k) { return QUANTE[k]; }).join("-") + " " + [ruba, apriGioco, vista, invia].map(function (f) { return String(f).length; }).join(" ")); }
 
 
 return {nuovaPartita:nuovaPartita,applica:function(s,a,n){return applica(s,a,n)},vista:function(s,r,q,n){return vista(s,r,q,n)},DI_REGIA:DI_REGIA}})();

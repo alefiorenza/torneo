@@ -2464,7 +2464,7 @@ const rete={
  async chiama(f,...a){const t=new AbortController(),o=setTimeout(()=>t.abort(),15000);
   try{const x=await(await fetch(API,{method:'POST',body:JSON.stringify({f,a}),credentials:'omit',signal:t.signal})).json();if(x.err)throw Error(x.err);return JSON.parse(x.ok)}finally{clearTimeout(o)}},
  chiedi:(...a)=>rete.chiama('chiedi',...a),invia:(...a)=>rete.chiama('invia',...a),tela:()=>rete.chiama('tela'),disegna:(...a)=>rete.chiama('disegna',...a),indirizzo:async()=>location.href.split('#')[0]};
-const VERSIONE='c99581be';
+const VERSIONE='3411d81b';
 /* canale diretto: due centralini pubblici in parallelo, la regia fa da motore, Google resta di riserva */
 const diretto=(()=>{
  const T='torneo-cattive-7f3a9c52e1',ID=Math.random().toString(36).slice(2,12),SERVER=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
